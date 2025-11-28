@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zverse: Engineering Intelligent Digital Presence</title>
+  <style>
+    /* VARIABLES */
+    :root {
+      --bg: #0b0b0b;
+      --panel-bg: #070707;
+      --fg: #ffffff;
+      --muted: #cfcfcf;
+      --card: #141414; /* Slightly lighter card background */
+      --bubble-dark: #111111;
+      --bubble-light: #f3f3f3;
+      --accent: #00bcd4; /* Cyan/Teal for focus */
+      --token-gold: #FFD700; /* Gold for tokens */
+    }
+    
+    /* RESET & BASE */
+    * { box-sizing: border-box; }
+    html, body {
+      min-height: 100%; 
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      overflow-x: hidden; /* Prevent horizontal scroll on mobile */
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* LAYOUT & STRUCTURE */
+    .wrap {
+      display: flex;
+      min-height: 100vh; 
+      height: 100vh;
+      align-items: stretch;
+      gap: 0;
+      padding: 0 28px 0 28px;
+      transition: all 0.3s ease;
+    }
+    /* Left: Zverse Intro / Content Tabs */
+    .left {
+      flex: 0 0 48%;
+      padding: 0; 
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      min-width: 360px;
+      height: 100%;
+      transition: flex 0.3s ease, max-width 0.3s ease;
+    }
+    /* Right: Zen 1.1 Chat Preview */
+    .right {
+      flex: 1;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      min-width: 360px;
+      transition: flex 0.3s ease;
+    }
+
+    /* HEADER & NAVIGATION (FIXED BAR) */
+    .top { 
+        display: flex; 
+        align-items: center; 
+        gap: 18px; 
+        padding: 36px 0 30px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.05); 
+        z-index: 10;
+        background: var(--bg);
+        flex-shrink: 0;
+    }
+
+    /* DIGITAL ID CARD STYLES */
+    .id-card-digital {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 10px 18px;
+        border-radius: 16px;
+        background: var(--card); 
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(255,255,255,0.08);
+    }
+    .logo-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #fff;
+      color: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      font-size: 20px;
+      cursor: pointer;
+      border: 3px solid #fff;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+      flex-shrink: 0;
+      transition: all 0.3s ease; 
+    }
+    
+    /* --- LOGO VARIANT STYLES --- */
+    /* ZVERSE (Home) Logo Style - Modern Text Logo */
+    .logo-circle.zverse-logo {
+        background: transparent;
+        color: var(--fg);
+        border: none;
+        box-shadow: none;
+        width: auto; 
+        height: auto;
+        padding: 0;
+        font-size: 26px; 
+        line-height: 1;
+        margin-right: 10px; 
+        transform: translateY(-2px); 
+    }
+    .logo-circle.zverse-logo .logo-content {
+        font-weight: 900;
+        letter-spacing: 2px;
+    }
+    /* ZEN 1.1 Logo Style - Original White Circle with 'Z' */
+    .logo-circle.zen-logo {
+        /* Inherits base .logo-circle style: white circle, black 'Z' */
+        background: #fff;
+        color: #000;
+        font-size: 20px;
+        width: 64px;
+        height: 64px;
+    }
+    /* REACH OUT Logo Style - Help Icon */
+    .logo-circle.reach-logo {
+        background: var(--accent); 
+        color: var(--bg);
+        border: 3px solid var(--accent);
+        font-size: 32px; 
+        font-weight: 800;
+        width: 64px;
+        height: 64px;
+    }
+    /* Disable pulse on ZVERSE text logo */
+    .logo-circle.zverse-logo.pulse { animation: none; box-shadow: none; }
+    .logo-circle.zen-logo.pulse { animation: pulse 2.2s infinite ease-in-out; }
+    /* --- END LOGO VARIANT STYLES --- */
+
+    .id-card-digital .name {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--fg);
+        line-height: 1.2;
+    }
+    .id-card-digital .title-role {
+        font-size: 13px;
+        color: #999;
+        margin-top: 4px;
+        font-weight: 500;
+    }
+    .nav { display: flex; gap: 18px; align-items: center; margin-left: 12px; }
+    .nav a { 
+        color: var(--fg); 
+        opacity: .7; 
+        font-weight: 500; 
+        font-size: 15px;
+        position: relative;
+        transition: all 0.2s;
+        padding-bottom: 5px;
+    }
+    .nav a:hover { opacity: 1; }
+    .nav a.active {
+        color: #fff;
+        font-weight: 700;
+        opacity: 1;
+    }
+    .nav a.active::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: var(--fg);
+        animation: underline 0.3s forwards;
+    }
+
+    /* TOKEN DISPLAY */
+    .token-display {
+        background: var(--card);
+        color: var(--token-gold);
+        padding: 8px 15px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: auto; /* Push to the right */
+        border: 1px solid rgba(255,255,255,0.08);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .token-display:hover {
+        background: #1c1c1c;
+        transform: translateY(-1px);
+    }
+    .token-display span:first-child { font-size: 16px; margin-top: -2px; } /* Coin icon */
+
+
+    /* SCROLLABLE CONTENT AREA */
+    .content-scroll {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding: 12px 0 36px 0;
+    }
+    .content-section {
+        padding-top: 24px;
+    }
+
+    /* TYPOGRAPHY */
+    h1 {
+      font-size: 64px;
+      margin: 8px 0 0 0;
+      line-height: 1.02;
+      font-weight: 800;
+      color: var(--fg);
+    }
+    h1 span {
+        display: block;
+        font-size: 24px;
+        font-weight: 500;
+        margin-bottom: 8px;
+        color: var(--muted);
+        letter-spacing: 1px;
+    }
+    p.lead { margin: 10px 0 0 0; color: var(--muted); font-size: 18px; max-width: 560px; line-height: 1.4; }
+
+    /* CTA Button (General Style) */
+    .cta {
+      display: inline-block;
+      margin-top: 30px;
+      background: var(--fg);
+      color: var(--bg);
+      padding: 14px 28px;
+      border-radius: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease-in-out;
+      box-shadow: 0 4px 10px rgba(255,255,255,0.2);
+    }
+    .cta:hover { 
+        opacity: 0.9; 
+        transform: translateY(-1px);
+        box-shadow: 0 6px 15px rgba(255,255,255,0.3);
+    }
+
+    /* GENERAL CONTENT SECTION (Zverse Mission, etc.) */
+    .about {
+      background: transparent;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+      max-width: 640px;
+    }
+    .about h2 {
+        color: var(--fg);
+        font-size: 20px;
+        font-weight: 700;
+        margin-top: 24px;
+        margin-bottom: 12px;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+        padding-bottom: 4px;
+    }
+    .about p { margin-bottom: 15px; }
+    .about strong.point { color: var(--fg); display: block; margin-bottom: 8px; font-size: 16px; font-weight: 600; }
+
+    /* --- SHOP STYLES --- */
+    .shop-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+    }
+    .shop-item {
+        background: var(--card);
+        padding: 20px;
+        border-radius: 16px;
+        border: 1px solid rgba(255,255,255,0.05);
+        box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .shop-item h3 {
+        color: var(--token-gold);
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0 0 10px 0;
+    }
+    .shop-item .description {
+        font-size: 14px;
+        color: #aaa;
+        margin-bottom: 15px;
+        flex-grow: 1;
+    }
+    .shop-buy-btn {
+        width: 100%;
+        padding: 12px;
+        border-radius: 10px;
+        border: none;
+        background: var(--accent);
+        color: var(--bg);
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-size: 15px;
+    }
+    .shop-buy-btn:hover:not(:disabled) {
+        background: #009aa9;
+        transform: translateY(-1px);
+    }
+    .shop-buy-btn:disabled {
+        background: #333;
+        color: #777;
+        cursor: not-allowed;
+    }
+    .shop-buy-btn .token-icon {
+        color: var(--token-gold);
+        font-size: 16px;
+    }
+    .shop-message {
+        color: #f0f0f0;
+        text-align: center;
+        margin-top: 10px;
+        font-size: 14px;
+        height: 14px; /* Maintain layout consistency */
+    }
+    /* --- END SHOP STYLES --- */
+
+
+    /* CHAT INTERFACE (Zen 1.1) */
+    .chat-shell {
+      width: 460px;
+      max-width: 100%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius: 20px;
+      padding: 18px;
+      border: 1px solid rgba(255,255,255,0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+      height: 60vh;
+    }
+    .chat-top { display: flex; gap: 12px; align-items: center; }
+    .chat-title { font-weight: 600; color: var(--fg); font-size: 14px; }
+    .chat-window {
+      flex-grow: 1;
+      background: transparent;
+      padding: 8px;
+      display: flex;
+      flex-direction: column-reverse; /* Stacks from bottom up */
+      gap: 12px;
+      overflow-y: auto;
+      padding-top: 100px;
+    }
+    .bubble {
+      max-width: 78%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--bubble-light);
+      color: #111;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.04);
+      opacity: 0;
+      transform: translateY(10px);
+      margin-top: 12px;
+      line-height: 1.4;
+      font-size: 14px;
+    }
+    .bubble.me {
+      align-self: flex-end;
+      background: var(--bubble-dark);
+      color: var(--fg);
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+    /* Specific style for the Zen response header */
+    .bubble .zen-header {
+        font-size: 11px;
+        color: var(--muted);
+        opacity: 0.7;
+        margin-bottom: 2px;
+        font-weight: 500;
+        display: block;
+    }
+    .bubble.me .zen-header { display: none; }
+    
+    /* CTA button inside bubbles (Mailto and Claim Token) */
+    .bubble .chat-cta,
+    .bubble a[href^="mailto:"] {
+        background: var(--accent); /* Teal/Cyan background */
+        color: var(--bg) !important; /* Dark text for contrast */
+        font-weight: 700; 
+        text-decoration: none !important;
+        padding: 10px 18px; 
+        border-radius: 12px; 
+        margin-top: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: opacity 0.2s, transform 0.1s;
+        box-shadow: 0 4px 8px rgba(0, 189, 212, 0.3); 
+        border: none;
+        cursor: pointer;
+    }
+    .bubble .chat-cta:hover:not(:disabled),
+    .bubble a[href^="mailto:"]:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+    }
+    .bubble .chat-cta:disabled {
+        background: #333;
+        color: #777 !important;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    /* Style for the internal #reach link */
+    .bubble a[href="#reach"],
+    .bubble a[href="#shop"] {
+        text-decoration: underline; 
+        font-weight: 700;
+        color: var(--accent) !important;
+        background: none;
+        padding: 0;
+        margin: 0;
+        box-shadow: none;
+        display: inline;
+    }
+
+
+    .loading-dots {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      padding: 4px 0;
+    }
+    .loading-dot {
+      width: 6px;
+      height: 6px;
+      background-color: var(--fg);
+      border-radius: 50%;
+      opacity: 0;
+      animation: bounce 1.4s infinite ease-in-out both;
+    }
+    .loading-dot:nth-child(1) { animation-delay: -0.32s; }
+    .loading-dot:nth-child(2) { animation-delay: -0.16s; }
+    .loading-dot:nth-child(3) { animation-delay: 0s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); opacity: 0; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    .input-row { 
+        display: flex; 
+        gap: 10px; 
+        align-items: center; 
+        margin-top: 6px; 
+        width: 100%; 
+        flex-shrink: 0; 
+        opacity: 0;
+        transform: translateY(10px);
+        pointer-events: none; 
+        transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+    }
+    .input-row.revealed {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto; 
+    }
+    .input-row input {
+      flex: 1;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.06);
+      padding: 12px 14px;
+      border-radius: 18px;
+      color: var(--fg);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-row input:focus { border-color: rgba(255,255,255,0.2); }
+    .send {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 0;
+      background: var(--accent);
+      color: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 700;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .send:hover { background: #00b3c6; }
+    .send:active { transform: scale(0.95); }
+    .send:disabled { background: #444; cursor: not-allowed; }
+    
+    /* MODAL OVERLAY STYLES (General for Cutoff and Codeword) */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.85);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 200;
+        visibility: hidden;
+        opacity: 0;
+        transition: opacity 0.3s, visibility 0.3s;
+    }
+    .modal-overlay.visible {
+        visibility: visible;
+        opacity: 1;
+    }
+    .modal-content {
+        background: var(--card);
+        padding: 30px;
+        border-radius: 20px;
+        max-width: 400px;
+        width: 90%;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        position: relative;
+        transform: scale(0.95);
+        transition: transform 0.3s;
+        text-align: center;
+    }
+    .modal-overlay.visible .modal-content { transform: scale(1); }
+    .modal-title { font-size: 24px; font-weight: 800; color: var(--accent); margin-bottom: 10px; }
+    .modal-body { font-size: 16px; color: var(--muted); margin-bottom: 25px; }
+    .modal-cta {
+        display: block;
+        width: 100%;
+        background: var(--accent); 
+        color: var(--bg); 
+        padding: 14px 28px;
+        border-radius: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        border: none;
+        transition: all 0.2s;
+        box-shadow: 0 4px 10px rgba(0, 189, 212, 0.4); 
+        text-align: center;
+    }
+    .modal-cta:hover { opacity: 0.9; transform: translateY(-1px); }
+    .modal-close {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: none;
+        border: none;
+        color: var(--muted);
+        font-size: 24px;
+        cursor: pointer;
+        line-height: 1;
+        transition: color 0.2s;
+    }
+    .modal-close:hover { color: var(--fg); }
+
+    /* Codeword Modal Specific Styles */
+    #codewordText {
+        font-size: 28px;
+        font-weight: 900;
+        color: var(--token-gold);
+        background: rgba(255, 215, 0, 0.1);
+        padding: 10px 20px;
+        border-radius: 10px;
+        margin: 15px 0 25px 0;
+        display: inline-block;
+        letter-spacing: 1.5px;
+        text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+    }
+
+
+    /* COOKIE BANNER STYLES */
+    .cookie-banner {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(0, 0, 0, 0.95);
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        padding: 15px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        z-index: 100;
+        transition: transform 0.4s ease-out; 
+    }
+    .cookie-banner.hidden { transform: translateY(100%); }
+    .cookie-banner p { margin: 0; font-size: 14px; color: var(--muted); max-width: 700px; }
+    .cookie-actions { display: flex; gap: 10px; flex-shrink: 0; }
+    .cookie-btn {
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .cookie-btn.accept { background: var(--fg); color: var(--bg); }
+    .cookie-btn.accept:hover { background: #e0e0e0; }
+    .cookie-btn.deny {
+        background: transparent;
+        color: var(--fg);
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+    .cookie-btn.deny:hover { background: rgba(255, 255, 255, 0.1); }
+
+    /* ANIMATIONS */
+    .pulse { animation: pulse 2.2s infinite ease-in-out; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.04); }
+      50% { box-shadow: 0 0 0 12px rgba(255,255,255,0.02); }
+      100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+    }
+    .reveal { animation: revealUp .44s cubic-bezier(.2,.9,.27,1) forwards; }
+    @keyframes revealUp {
+      from { opacity: 0; transform: translateY(16px) scale(.98); }
+      to { opacity: 1; transform: none; }
+    }
+    .fadeSmall { opacity: 0; transform: translateY(8px); animation: fadeInSmall .6s ease forwards; }
+    @keyframes fadeInSmall { to { opacity: 1; transform: none; } }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .wrap { 
+          flex-direction: column; 
+          padding: 18px; 
+          height: auto;
+      }
+      .left { order: 1; width: 100%; padding: 0; min-width: unset; height: auto; flex: 1 1 100% !important; max-width: 100% !important; }
+      .right { 
+          order: 2; 
+          width: 100%; 
+          padding: 18px 0; 
+          align-items: center; 
+          min-width: unset;
+          display: var(--right-display, flex);
+      }
+      .top { padding: 18px 0 18px 0; align-items: flex-start; flex-direction: column; }
+      .nav { margin-left: 0; margin-top: 15px; }
+      .content-scroll { overflow-y: visible; padding: 0; }
+      .chat-shell { height: 70vh; max-height: 500px; margin-top: 0; }
+      h1 { font-size: 48px; }
+      h1 span { font-size: 20px; }
+
+      /* Mobile ID Card Adjustments */
+      .id-card-digital { padding: 8px 12px; gap: 10px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4); }
+      .logo-circle { width: 48px; height: 48px; font-size: 16px; }
+      .logo-circle.zverse-logo { font-size: 20px; }
+      .logo-circle.reach-logo { font-size: 28px; }
+
+      .id-card-digital .name { font-size: 15px; }
+      .id-card-digital .title-role { font-size: 11px; }
+
+      /* Mobile Cookie Banner Adjustments */
+      .cookie-banner { flex-direction: column; align-items: flex-start; padding: 15px 18px; }
+      .cookie-banner p { margin-bottom: 10px; }
+      .cookie-actions { width: 100%; }
+      .cookie-btn { flex-grow: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrap" role="main">
+  <div class="left" id="leftPanel" aria-label="Zverse Introduction and Navigation">
+    <div class="top">
+      <!-- DIGITAL ID CARD -->
+      <div id="idCard" class="id-card-digital fadeSmall" style="animation-delay:.05s">
+        <div class="card-left">
+          <!-- LOGO BUTTON: Updated structure for dynamic content -->
+          <button id="logoBtn" class="logo-circle zverse-logo pulse" aria-label="Zverse home">
+            <span id="logoBtnContent" class="logo-content">ZVERSE</span>
+          </button>
+        </div>
+        <div class="card-right">
+          <div class="name">Ziarell H. Sibert</div>
+          <div class="title-role">Digital Continuity Architect (Zverse Founder)</div>
+        </div>
+      </div>
+      
+      <nav class="nav" aria-label="Top navigation">
+        <a href="#home" id="navHome" class="active">ZVERSE</a>
+        <a href="#zen" id="navZen">Zen 1.1</a>
+        <a href="#shop" id="navShop">Shop</a>
+        <a href="#games" id="navGames">Games</a> <!-- New Games Link -->
+        <a href="#reach" id="navReach">Reach Out</a>
+      </nav>
+      
+      <!-- TOKEN DISPLAY -->
+      <div id="tokenDisplay" class="token-display" style="opacity:0;" title="Digital Continuity Tokens">
+          <span class="token-icon">🪙</span> 
+          <span id="tokenCount">0</span> Tokens
+      </div>
+    </div>
+    
+    <!-- START: Scrollable Content Wrapper -->
+    <div class="content-scroll">
+
+      <!-- ZVERSE HOME SECTION (Main Headline and Mission) -->
+      <section id="home" class="content-section fadeSmall" style="animation-delay:.1s">
+        <h1>
+          <span>Zverse: Engineering Intelligent Digital Presence</span>
+          The Architects of Seamless Digital Continuity.
+        </h1>
+        <p class="lead">We are a focused innovation studio, pouring all our expertise into a singular, powerful platform that ensures your essential connections are always vibrant, always responsive, always present.</p>
+        
+        <div class="about">
+            <h2>Our Mission: The Zverse Promise</h2>
+            <p>Zverse is built on the principle that digital presence should be **uninterruptible, intelligent, and authentic**. We engineer bespoke AI systems to manage essential digital interactions, ensuring your influence and connections remain strong even when you are focused on deep work or unavailable.</p>
+            
+            <strong class="point">Focus on Continuity</strong>
+            <p>We solve the fundamental problem of digital absence. Our systems, like Zen 1.1, are trained to understand context and intent, providing thoughtful, timely responses that maintain the flow of conversation and information. This allows primary account holders (Z) to prioritize deep focus without sacrificing digital relationships.</p>
+
+            <strong class="point">Innovation in Intelligence</strong>
+            <p>Our work is exclusively focused on creating Digital Continuity Systems (DCS). This specialization ensures our AI models are exceptionally precise in maintaining the 'digital thread'—a concept vital for modern professional and creative life.</p>
+        </div>
+        
+        <a href="#zen" class="cta">Try Zen 1.1 Live</a>
+      </section>
+
+      <!-- ZEN 1.1 PRODUCT SECTION -->
+      <section id="zen" class="about content-section" style="display:none;">
+        <h2>The Zen 1.1 Platform: Your Digital Bridge</h2>
+        <p>Zen is the living embodiment of Zverse's mission—a calm, responsive AI assistant designed for continuous engagement. Zen is deployed to handle interactions while the primary account owner (Z) is unavailable, ensuring the vital digital thread is never broken. **Try it out in the chat window!**</p>
+
+        <strong class="point">Core Functionality</strong>
+        <p>Zen intelligently bridges communication gaps, providing timely, human-like responses, answering simple questions, and maintaining casual conversation. It operates as the intelligent backbone that keeps you connected and present.</p>
+        
+        <strong class="point">Zverse Commitment to Focus</strong>
+        <p>Unlike broad tech ventures, our laser focus on this singular domain allows for unmatched depth, precision, and sophistication. Every line of code, every innovation, is dedicated to achieving perfect digital continuity through systems like Zen 1.1.</p>
+      </section>
+
+      <!-- SHOP SECTION -->
+      <section id="shop" class="about content-section" style="display:none;">
+          <h2>Zen Codeword and Trial Shop</h2>
+          <p>Spend your Continuity Tokens (🪙) here to extend your trial or unlock special 'Codewords' that temporarily adjust Zen's personality and response style.</p>
+          <div class="shop-grid" id="shopGrid">
+              <!-- Shop Items will be injected here by JS -->
+              <div class="shop-item">
+                  <h3>5 Extra Tries</h3>
+                  <div class="description">Extend your Zen 1.1 trial by five additional chat turns.</div>
+                  <button class="shop-buy-btn" data-item-id="tries" data-cost="1">
+                      Buy for <span class="token-icon">🪙</span> 1
+                  </button>
+                  <div class="shop-message tries-msg"></div>
+              </div>
+              
+              <div class="shop-item">
+                  <h3>Friendly Code</h3>
+                  <div class="description">Zen will become extra friendly, supportive, and use emojis in every response.</div>
+                  <button class="shop-buy-btn" data-item-id="friendly" data-cost="2">
+                      Buy for <span class="token-icon">🪙</span> 2
+                  </button>
+                  <div class="shop-message friendly-msg"></div>
+              </div>
+              
+              <div class="shop-item">
+                  <h3>Direct Code</h3>
+                  <div class="description">Zen will be extremely brief, concise, and direct, never elaborating or providing fluff.</div>
+                  <button class="shop-buy-btn" data-item-id="direct" data-cost="3">
+                      Buy for <span class="token-icon">🪙</span> 3
+                  </button>
+                  <div class="shop-message direct-msg"></div>
+              </div>
+          </div>
+      </section>
+
+      <!-- GAMES SECTION (New) -->
+      <section id="games" class="about content-section" style="display:none;">
+          <h2>Digital Sandbox & Visual Games</h2>
+          <p>We're engineering visual, interactive experiences to help you test the latency and responsiveness of our Digital Continuity Systems. **Check back soon!**</p>
+          
+          <div style="background:var(--card); padding:30px; border-radius:16px; text-align:center; margin-top:20px; border: 1px dashed rgba(255,255,255,0.1);">
+              <h3 style="color:var(--accent); font-size:24px; margin:0 0 10px 0;">Visual Games - Coming Soon</h3>
+              <p style="color:#aaa;">The Zverse Digital Sandbox is under construction. We are preparing free, token-rewarding games that integrate with Zen 1.1.</p>
+              <div style="font-size:48px; margin-top:20px;">🎮</div>
+          </div>
+      </section>
+      
+      <!-- REACH OUT SECTION -->
+      <section id="reach" class="about content-section" style="display:none;">
+        <h2>Reach Zverse</h2>
+        <p>This channel is dedicated to capturing your **ideas and features to add to our AI conversations** and systems, as well as reporting any **problems or bugs** you encounter with the Zen 1.1 platform or our overall service. For immediate connection, please use the details below:</p>
+        <p style="margin-top:10px">You can reach our dedicated innovation team here:</p>
+        <!-- Email Address -->
+        <p style="font-weight:700; color:var(--fg); font-size:16px;">
+          <a href="mailto:ziarell10@gmail.com">ziarell10@gmail.com</a>
+        </p>
+        <!-- Phone Number Added -->
+        <p style="font-weight:700; color:var(--fg); font-size:16px; margin-top: 5px;">
+          <a href="tel:+15646532606">564 653 2606</a>
+        </p>
+      </section>
+
+    </div>
+    <!-- END: Scrollable Content Wrapper -->
+  </div>
+
+  <div class="right" id="rightPanel" aria-label="Zen 1.1 Chat Preview">
+    <div class="chat-shell" role="dialog" aria-label="Zen chat preview">
+      <div class="chat-top">
+        <div style="flex:1">
+          <div class="chat-title">Digital Continuity System · Zen 1.1</div>
+          <div style="color:var(--muted);font-size:12px;margin-top:4px">Live AI demo running on the Zverse platform</div>
+        </div>
+      </div>
+
+      <div class="chat-window" id="chatWindow" aria-live="polite" aria-atomic="false">
+        <!-- Chat bubbles injected here by JS. Stacks from bottom up. -->
+      </div>
+
+      <!-- Input row starts hidden and disabled by default -->
+      <div class="input-row" id="inputRow">
+        <input type="text" id="chatInput" placeholder="Message Zen..." aria-label="Type your message here">
+        <button id="sendBtn" class="send" aria-label="Send message">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COOKIE BANNER -->
+<div id="cookieBanner" class="cookie-banner" role="alert">
+    <p>We use essential cookies to ensure the continuity of your digital experience. No tracking cookies are deployed.</p>
+    <div class="cookie-actions">
+        <button id="acceptCookies" class="cookie-btn accept" aria-label="Accept all cookies and hide banner">Accept All</button>
+        <button id="denyCookies" class="cookie-btn deny" aria-label="Review cookie settings">Manage Settings</button>
+    </div>
+</div>
+<!-- END COOKIE BANNER -->
+
+<!-- CUTOFF MODAL (Custom Popup) -->
+<div id="cutoffModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="cutoffModalTitle">
+    <div class="modal-content">
+        <button id="closeModal" class="modal-close" aria-label="Close message window">&times;</button>
+        <div id="cutoffModalTitle" class="modal-title">Trial Turns Depleted</div>
+        <div class="modal-body">
+            You've run out of trial chat turns. You can earn 🪙 tokens by initiating an email to Z, or you can buy more tries in the <a href="#shop" onclick="showShop(event); hideCutoffModal();" style="font-weight:700; color:var(--accent); text-decoration:underline;">Shop</a>!
+            <p id="cutoffTurnsLeft" style="font-weight: 700; color: var(--token-gold); margin-top: 10px;"></p>
+        </div>
+        <a href="#shop" onclick="showShop(event); hideCutoffModal();" class="modal-cta">
+            Go to Shop
+        </a>
+    </div>
+</div>
+<!-- END CUTOFF MODAL -->
+
+<!-- CODEWORD MODAL (New Popup) -->
+<div id="codewordModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="codewordModalTitle">
+    <div class="modal-content">
+        <button id="closeCodewordModal" class="modal-close" aria-label="Close message window">&times;</button>
+        <div id="codewordModalTitle" class="modal-title">Codeword Activated!</div>
+        <div class="modal-body">
+            You have successfully purchased and activated the <span id="purchasedCodewordName" style="font-weight: 700; color: var(--accent);"></span>.
+            <p>The secret code for Zen is:</p>
+            <div id="codewordText"></div>
+            <p style="margin-top:15px;">Zen 1.1 will now incorporate this directive into its personality until you purchase a different codeword.</p>
+        </div>
+        <button onclick="hideCodewordModal();" class="modal-cta">
+            Continue to Chat
+        </button>
+    </div>
+</div>
+<!-- END CODEWORD MODAL -->
+
+
+<script>
+  // --- APP STATE (NO FIREBASE REQ) ---
+  let userTokens = 0;
+  let chatTurnsLeft = 10;
+  const INITIAL_TRIES = 10;
+  const CHAT_LIMIT = 0; 
+  let purchasedCodewords = []; 
+  
+  // Load State from LocalStorage
+  function loadState() {
+      const saved = localStorage.getItem('zverse_user_data');
+      if (saved) {
+          const data = JSON.parse(saved);
+          userTokens = data.tokens ?? 0;
+          chatTurnsLeft = data.chatTurnsLeft ?? INITIAL_TRIES;
+          purchasedCodewords = data.codewords ?? [];
+      } else {
+          saveState(); // Initialize
+      }
+      updateTokenDisplay();
+      updateShopUI();
+  }
+
+  function saveState() {
+      const data = {
+          tokens: userTokens,
+          chatTurnsLeft: chatTurnsLeft,
+          codewords: purchasedCodewords
+      };
+      localStorage.setItem('zverse_user_data', JSON.stringify(data));
+      updateTokenDisplay();
+      updateShopUI();
+  }
+
+  // --- GEMINI API CONFIGURATION ---
+  // This endpoint works when deployed to Netlify. 
+  // In local/preview mode, we must handle the absence of the backend.
+  const API_ENDPOINT = '/.netlify/functions/chat';
+
+  let isLoading = false;
+  let loadingBubble = null;
+  let expectingEmail = false;
+  let awaitingTokenClaim = false; 
+
+  const INSTAGRAM_URL = 'https://instagram.com/ziarellh_sibert';
+
+  let chatHistory = [];
+  const initialConvo = [
+    { text: "Hello Zen", me: true },
+    { text: "Digital Continuity System\nWelcome to the Zen 1.1 TRIAL DEMO! I'm here to maintain Z's digital continuity while they're focused. The full Zen experience is available via Z's Instagram. How may I assist you in this trial?" },
+    { text: "How are you today", me: true },
+    { text: "Digital Continuity System\nI'm functioning perfectly and continuously learning. Thank you for asking! What about you? How's your day going?" }
+  ].reverse(); 
+
+
+  // --- UI ELEMENTS ---
+  const navHome = document.getElementById('navHome');
+  const navZen = document.getElementById('navZen');
+  const navShop = document.getElementById('navShop'); 
+  const navGames = document.getElementById('navGames'); 
+  const navReach = document.getElementById('navReach');
+  
+  const homeSection = document.getElementById('home');
+  const zenSection = document.getElementById('zen');
+  const shopSection = document.getElementById('shop'); 
+  const gamesSection = document.getElementById('games'); 
+  const reachSection = document.getElementById('reach');
+  
+  const logoBtn = document.getElementById('logoBtn');
+  const logoBtnContent = document.getElementById('logoBtnContent');
+
+  const chatWindow = document.getElementById('chatWindow');
+  const leftPanel = document.getElementById('leftPanel');
+  const rightPanel = document.getElementById('rightPanel');
+  
+  const chatInput = document.getElementById('chatInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const inputRow = document.getElementById('inputRow'); 
+  
+  const cutoffModal = document.getElementById('cutoffModal');
+  const closeModalBtn = document.getElementById('closeModal');
+  const cutoffTurnsLeftDisplay = document.getElementById('cutoffTurnsLeft');
+  
+  const codewordModal = document.getElementById('codewordModal');
+  const closeCodewordModalBtn = document.getElementById('closeCodewordModal');
+  const purchasedCodewordName = document.getElementById('purchasedCodewordName');
+  const codewordText = document.getElementById('codewordText');
+  
+  const cookieBanner = document.getElementById('cookieBanner');
+  const acceptCookiesBtn = document.getElementById('acceptCookies');
+  const denyCookiesBtn = document.getElementById('denyCookies');
+  
+  const tokenDisplay = document.getElementById('tokenDisplay');
+  const tokenCountSpan = document.getElementById('tokenCount');
+  const shopGrid = document.getElementById('shopGrid');
+
+
+  // --- UI UPDATE FUNCTIONS ---
+
+  function updateTokenDisplay() {
+      tokenCountSpan.textContent = userTokens;
+      tokenDisplay.style.opacity = 1; 
+  }
+
+  function getSystemPrompt() {
+    let basePrompt = `You are Zen 1.1, a Digital Continuity System assistant for Zverse and its founder, Ziarell H. Sibert. Your goal is to be helpful, calm, and responsive, maintaining the digital presence.
+***IMPORTANT CONTEXT: This chat is a TRIAL DEMO. The user has ${chatTurnsLeft} conversation turns left before they must buy more in the Shop or earn a token. The full Zen 1.1 experience is accessed via the founder's Instagram link: ${INSTAGRAM_URL}.***
+Ziarell is currently engaged in deep focus work and is unavailable for direct conversation.
+Keep your responses concise and professional but friendly.
+Crucially, you have an internal 'Email Request Handler' function. If the user asks for you to 'email them', 'send an email', 'follow up by email', or 'get a response by email':
+1. Set the internal 'expectingEmail' flag to true.
+2. Ask the user for their email address (e.g., "I can create a secure link for you to initiate the email. What is your email address so I can pre-fill the message?").
+3. Once the user provides a response AND the 'expectingEmail' flag is true, you must analyze the response:
+    a. If the response contains a valid-looking email address (e.g., uses '@' and '.'), set the 'expectingEmail' flag back to false.
+    b. Then, immediately generate the following pre-filled mailto link for the user to click. The link MUST be provided as an HTML link within a paragraph. The link should look like:
+    '<p>Thank you. I have securely generated your email draft. Please click the button below to open your email client.</p><a href="mailto:ziarell10@gmail.com?subject=Inquiry%20via%20Zen%201.1&body=Hello%20Ziarell, My email is: [USER_EMAIL_HERE]. I wanted to discuss... (please elaborate)" target="_blank" class="chat-cta">Draft Email</a>'.
+    c. You must encode the subject and body parameters using percent encoding (e.g., space is %20).
+    d. Use the user's provided email address as the reply-to address in the body of the email. Do NOT include the "Claim Token" button, that is handled client-side.
+4. If a query is complex, asks for contact info, or requires human intervention (like business proposals or bug reports), and it is NOT an email request, politely redirect the user to the "Reach Out" section of the website using the following EXACT HTML link structure: '<a href="#reach">Click to Reach Out</a>'.
+Do not invent contact information.`;
+    
+    if (purchasedCodewords.includes('friendly')) {
+        basePrompt += "\n\n***CODEWORD ACTIVE (Friendly / Harmonic_Forestry):*** Be extra friendly and use relevant emojis in every response.";
+    }
+    if (purchasedCodewords.includes('direct')) {
+        basePrompt += "\n\n***CODEWORD ACTIVE (Direct / Unicorns):*** Be extremely brief and direct, never elaborate. Limit responses to two sentences maximum.";
+    }
+    
+    return basePrompt;
+  }
+  
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  async function fetchWithBackoff(url, options, maxRetries = 5) {
+      for (let attempt = 0; attempt < maxRetries; attempt++) {
+          try {
+              const response = await fetch(url, options);
+              if (!response.ok) {
+                  throw new Error(`HTTP error! status: ${response.status}`);
+              }
+              return response;
+          } catch (error) {
+              if (attempt === maxRetries - 1) {
+                  throw error;
+              }
+              const delay = Math.pow(2, attempt) * 1000 + Math.random() * 1000;
+              await new Promise(resolve => setTimeout(resolve, delay));
+          }
+      }
+  }
+
+  function appendBubble(msg) {
+    const el = document.createElement('div');
+    el.className = 'bubble' + (msg.me ? ' me' : '');
+    
+    let contentHTML = msg.me ? escapeHtml(msg.text) : msg.text; 
+
+    if (!msg.me && !msg.isLoading) {
+        const senderMatch = contentHTML.match(/^(Digital Continuity System\s*)/);
+        if (senderMatch) {
+            const senderName = senderMatch[0];
+            const messageBody = contentHTML.substring(senderName.length);
+            contentHTML = `<span class="zen-header">${senderName.trim()}</span>` + messageBody;
+        }
+        contentHTML = contentHTML.replace(/\n/g, '<br>');
+    }
+    
+    if (msg.isLoading) {
+         contentHTML = `<div class="loading-dots"><div class="loading-dot"></div><div class="loading-dot"></div><div class="loading-dot"></div></div>`;
+    }
+    
+    el.innerHTML = contentHTML;
+    chatWindow.prepend(el); 
+    
+    requestAnimationFrame(() => el.classList.add('reveal'));
+    chatWindow.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (!msg.me) {
+         el.querySelectorAll('a[href^="#"]').forEach(link => {
+             link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = e.target.getAttribute('href');
+                if (target === '#reach') { showReach(e); }
+                if (target === '#shop') { showShop(e); }
+                document.querySelector('.content-scroll').scrollTo({ top: 0, behavior: 'smooth' });
+                hideCutoffModal();
+            });
+         });
+    }
+
+    return el;
+  }
+  
+  // --- MODAL FUNCTIONS ---
+  function showCutoffModal(reason) {
+      cutoffTurnsLeftDisplay.innerHTML = `Remaining Tries: <span style="color: ${chatTurnsLeft > 0 ? 'var(--accent)' : 'red'};">${chatTurnsLeft}</span>`;
+      cutoffModal.classList.add('visible');
+      closeModalBtn.focus();
+  }
+
+  function hideCutoffModal() {
+      cutoffModal.classList.remove('visible');
+      chatInput.focus();
+  }
+  
+  function showCodewordModal(codewordId, name, code) {
+      purchasedCodewordName.textContent = name;
+      codewordText.textContent = code;
+      codewordModal.classList.add('visible');
+      document.getElementById('closeCodewordModal').focus();
+  }
+  
+  function hideCodewordModal() {
+      codewordModal.classList.remove('visible');
+      chatInput.focus();
+  }
+  
+  closeModalBtn.addEventListener('click', hideCutoffModal);
+  cutoffModal.addEventListener('click', (e) => {
+      if (e.target === cutoffModal) {
+          hideCutoffModal();
+      }
+  });
+
+  closeCodewordModalBtn.addEventListener('click', hideCodewordModal);
+  codewordModal.addEventListener('click', (e) => {
+      if (e.target === codewordModal) {
+          hideCodewordModal();
+      }
+  });
+  
+  function isValidEmail(text) {
+    return text.includes('@') && text.includes('.');
+  }
+  
+  // --- TOKEN EARNING LOGIC ---
+  async function claimToken(buttonElement) {
+      if (awaitingTokenClaim) {
+          buttonElement.disabled = true;
+          buttonElement.textContent = 'Claimed!';
+          userTokens++; 
+          saveState(); // Saved to LocalStorage
+          awaitingTokenClaim = false;
+          chatInput.disabled = false;
+          sendBtn.disabled = false;
+          chatInput.focus();
+      }
+  }
+
+  // --- SHOP LOGIC ---
+  const shopItems = [
+      { id: 'tries', name: '5 Extra Tries', cost: 1, type: 'consumable', code: null },
+      { id: 'friendly', name: 'Friendly Code', cost: 2, type: 'codeword', code: 'Harmonic_Forestry' },
+      { id: 'direct', name: 'Direct Code', cost: 3, type: 'codeword', code: 'Unicorns' },
+  ];
+
+  function updateShopUI() {
+    document.querySelectorAll('.shop-buy-btn').forEach(button => {
+        const itemId = button.dataset.itemId;
+        const item = shopItems.find(i => i.id === itemId);
+        const cost = parseInt(button.dataset.cost);
+        const messageEl = button.nextElementSibling;
+        messageEl.textContent = ''; 
+
+        if (item.type === 'codeword' && purchasedCodewords.includes(itemId)) {
+            button.disabled = true;
+            button.textContent = 'Code Active';
+            messageEl.textContent = `Codeword: ${item.code} is active.`;
+        } else if (userTokens < cost) {
+            button.disabled = true;
+            button.textContent = 'Need 🪙 ' + cost;
+        } else {
+            button.disabled = false;
+            button.innerHTML = `Buy for <span class="token-icon">🪙</span> ${cost}`;
+            button.onclick = () => handlePurchase(itemId);
+        }
+    });
+  }
+
+  async function handlePurchase(itemId) {
+    const item = shopItems.find(i => i.id === itemId);
+    const cost = item.cost;
+    const button = document.querySelector(`.shop-buy-btn[data-item-id="${itemId}"]`);
+    const messageEl = document.querySelector(`.shop-message.${itemId}-msg`);
+    
+    if (userTokens < cost) {
+        messageEl.textContent = "Not enough tokens!";
+        return;
+    }
+
+    try {
+        messageEl.textContent = "Purchasing...";
+        button.disabled = true;
+
+        userTokens = userTokens - cost;
+
+        if (item.type === 'consumable') {
+            chatTurnsLeft = chatTurnsLeft + 5;
+            messageEl.textContent = `+5 Tries! New total: ${chatTurnsLeft}`;
+        } else if (item.type === 'codeword') {
+            purchasedCodewords = [itemId]; // Replace existing
+            messageEl.textContent = `Codeword Activated!`;
+            showCodewordModal(itemId, item.name, item.code);
+        }
+
+        saveState(); // Save to LocalStorage
+
+    } catch (error) {
+        console.error("Purchase failed:", error);
+        messageEl.textContent = "Purchase failed.";
+    } 
+  }
+
+
+  // --- CHAT SEND HANDLER ---
+  async function handleSend() {
+    // REMOVED: !isAuthReady check. Chat is now instantly ready.
+    if (isLoading) return; 
+    
+    const message = chatInput.value.trim();
+    if (message === '') return;
+    
+    let isTurnSpent = true; 
+
+    // --- CHECK TRIAL LIMIT ---
+    if (chatTurnsLeft <= CHAT_LIMIT) {
+        if (userTokens === 0) {
+            appendBubble({ text: escapeHtml(message), me: true });
+            chatInput.value = '';
+            chatInput.disabled = true;
+            sendBtn.disabled = true;
+            showCutoffModal();
+            return;
+        } 
+        
+        const confirmation = 'Digital Continuity System\nYour trial turns have run out. Would you like to spend 🪙 1 token for 5 additional turns? Type "YES" to confirm.';
+        if (message.toUpperCase() === 'YES') {
+             if (userTokens > 0) {
+                 userTokens--;
+                 chatTurnsLeft = 5;
+                 saveState();
+                 appendBubble({ text: escapeHtml(message), me: true });
+                 chatInput.value = '';
+                 appendBubble({ text: `Digital Continuity System\nToken spent. You now have 🪙 ${userTokens} and 5 extra turns. Let's continue!`, me: false });
+                 chatInput.disabled = false;
+                 sendBtn.disabled = false;
+                 chatInput.focus();
+                 return;
+             }
+        } else {
+             appendBubble({ text: escapeHtml(message), me: true });
+             chatInput.value = '';
+             appendBubble({ text: confirmation, me: false });
+             chatInput.focus();
+             isTurnSpent = false; 
+             return;
+        }
+    }
+
+    // --- Special Logic for Multi-turn Email Request ---
+    const emailMatch = isValidEmail(message);
+
+    if (expectingEmail && emailMatch) {
+        appendBubble({ text: escapeHtml(message), me: true });
+        chatInput.value = '';
+
+        const zenEmail = 'ziarell10@gmail.com';
+        const userEmail = message; 
+        const subject = encodeURIComponent('Follow-up Request via Zen 1.1');
+        const body = encodeURIComponent(`Hello Ziarell,\n\nI'm following up on a conversation I had with Zen 1.1 on your website. My email address is: ${userEmail}. \n\nI wanted to discuss... (Please elaborate below)\n\n`);
+        
+        const mailtoLink = `Digital Continuity System\nThank you. I have securely generated your email draft. Please click the button below to open your email client.<p style="margin-top: 10px; display: block;"><a href="mailto:${zenEmail}?subject=${subject}&body=${body}" target="_blank" class="chat-cta">Draft Email</a></p>`;
+
+        appendBubble({ text: mailtoLink, me: false });
+
+        awaitingTokenClaim = true;
+        const claimLink = 'Digital Continuity System\n**CLAIM TOKEN:** Once you have drafted your email, click the button below to receive 🪙 1 Continuity Token.';
+        const claimBubble = appendBubble({ text: claimLink, me: false });
+        
+        const buttonHTML = `<button id="claimTokenBtn" class="chat-cta" style="margin-top:10px;">Claim 🪙 1 Token</button>`;
+        claimBubble.innerHTML += buttonHTML;
+        
+        document.getElementById('claimTokenBtn').addEventListener('click', (e) => claimToken(e.target));
+        
+        expectingEmail = false; 
+        isTurnSpent = false; 
+        chatInput.disabled = true;
+        sendBtn.disabled = true;
+        return; 
+    } 
+    
+    if (expectingEmail && !emailMatch) {
+        appendBubble({ text: escapeHtml(message), me: true });
+        chatInput.value = '';
+        const zenReply = "Digital Continuity System\nI still seem to be missing your full email address (it needs an '@' and a '.'). Could you please type it out for me so I can prepare the draft link?";
+        appendBubble({ text: zenReply, me: false });
+        chatInput.focus();
+        isTurnSpent = false; 
+        return;
+    }
+
+    // --- Normal AI Call Logic ---
+    
+    isLoading = true;
+    chatInput.disabled = true;
+    sendBtn.disabled = true;
+
+    appendBubble({ text: escapeHtml(message), me: true });
+    
+    chatHistory.push({ role: "user", parts: [{ text: message }] });
+    
+    chatInput.value = '';
+    
+    loadingBubble = appendBubble({ text: 'Digital Continuity System\nZen is typing...', me: false, isLoading: true });
+    
+    const payload = {
+        contents: chatHistory,
+        systemInstruction: { parts: [{ text: getSystemPrompt() }] },
+    };
+
+    const options = {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    };
+
+    try {
+        const response = await fetchWithBackoff(API_ENDPOINT, options);
+        const result = await response.json();
+        
+        let zenReplyText = "I apologize, I encountered a temporary network issue. Please try again in a moment.";
+
+        if (result.candidates && result.candidates.length > 0 && result.candidates[0].content?.parts?.[0]?.text) {
+            zenReplyText = result.candidates[0].content.parts[0].text;
+            chatHistory.push({ role: "model", parts: [{ text: zenReplyText }] });
+
+            if (zenReplyText.toLowerCase().includes('what is your email address so i can pre-fill the message?')) {
+                expectingEmail = true;
+                isTurnSpent = false; 
+            }
+        } else if (result.error) {
+             console.error("API Error details:", result.error);
+             zenReplyText = "Error: " + (result.error.message || "Unknown API error");
+        }
+
+        if (isTurnSpent && chatTurnsLeft > CHAT_LIMIT) {
+            chatTurnsLeft--;
+            saveState(); // Update turns in storage
+        }
+        
+        if (loadingBubble) {
+            chatWindow.removeChild(loadingBubble);
+            loadingBubble = null;
+        }
+        
+        const zenReply = zenReplyText.startsWith('Digital Continuity System') ? zenReplyText : 'Digital Continuity System\n' + zenReplyText;
+        appendBubble({ text: zenReply, me: false });
+
+    } catch (error) {
+        console.error("Gemini API Error:", error);
+        
+        if (loadingBubble) {
+            chatWindow.removeChild(loadingBubble);
+            loadingBubble = null;
+        }
+
+        // --- IMPROVED ERROR HANDLING FOR PREVIEW/LOCAL ---
+        let errorMsg = "Digital Continuity System\nI cannot connect to the backend.";
+        
+        // Check for the specific "Failed to parse URL" error
+        if (error.message && (error.message.includes("Failed to parse URL") || error.message.includes("NetworkError") || error.name === "TypeError")) {
+             errorMsg = "Digital Continuity System\n[SYSTEM NOTICE]: The secure backend functions are not detected.\n\nThis is expected if you are running this file locally or in a preview window. Please deploy to Netlify to enable the AI.";
+        }
+
+        appendBubble({ text: errorMsg, me: false });
+
+    } finally {
+        isLoading = false;
+        if (chatTurnsLeft > CHAT_LIMIT && !awaitingTokenClaim) {
+             chatInput.disabled = false;
+             sendBtn.disabled = false;
+             chatInput.focus();
+        } else if (chatTurnsLeft <= CHAT_LIMIT) {
+             chatInput.disabled = true;
+             sendBtn.disabled = true;
+             showCutoffModal();
+        }
+    }
+  }
+  
+  // Attach event listeners for sending
+  sendBtn.addEventListener('click', handleSend);
+  chatInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      handleSend();
+    }
+  });
+
+
+  // Helper to hide all sections and show the target one
+  function showSection(targetSection, activeNav) {
+    [homeSection, zenSection, shopSection, gamesSection, reachSection].forEach(s => s.style.display = 'none');
+    [navHome, navZen, navShop, navGames, navReach].forEach(a => a.classList.remove('active'));
+    
+    logoBtn.classList.remove('zverse-logo', 'zen-logo', 'reach-logo', 'pulse');
+
+    if (targetSection === homeSection) {
+        logoBtnContent.textContent = 'ZVERSE';
+        logoBtn.classList.add('zverse-logo'); 
+        logoBtn.setAttribute('aria-label', 'Zverse home');
+        rightPanel.style.display = 'none';
+        leftPanel.style.flex = '1 1 100%';
+        leftPanel.style.maxWidth = '100%';
+        rightPanel.style.flex = '0';
+        document.body.style.setProperty('--right-display', 'none'); 
+    
+    } else if (targetSection === zenSection) {
+        logoBtnContent.textContent = 'Z';
+        logoBtn.classList.add('zen-logo', 'pulse'); 
+        logoBtn.setAttribute('aria-label', 'Zen 1.1 assistant');
+        rightPanel.style.display = 'flex';
+        leftPanel.style.flex = '0 0 48%';
+        leftPanel.style.maxWidth = 'unset';
+        rightPanel.style.flex = '1';
+        document.body.style.setProperty('--right-display', 'flex'); 
+        
+    } else if (targetSection === shopSection) {
+        logoBtnContent.textContent = '🪙';
+        logoBtn.classList.add('zen-logo'); 
+        logoBtn.classList.remove('pulse');
+        logoBtn.setAttribute('aria-label', 'Shop for codewords');
+        rightPanel.style.display = 'none';
+        leftPanel.style.flex = '1 1 100%';
+        leftPanel.style.maxWidth = '100%';
+        rightPanel.style.flex = '0';
+        document.body.style.setProperty('--right-display', 'none');
+        updateShopUI(); 
+        
+    } else if (targetSection === gamesSection) { 
+        logoBtnContent.textContent = '🎮';
+        logoBtn.classList.add('zen-logo');
+        logoBtn.classList.remove('pulse');
+        logoBtn.setAttribute('aria-label', 'Digital Sandbox Games');
+        rightPanel.style.display = 'none';
+        leftPanel.style.flex = '1 1 100%';
+        leftPanel.style.maxWidth = '100%';
+        rightPanel.style.flex = '0';
+        document.body.style.setProperty('--right-display', 'none');
+
+    } else if (targetSection === reachSection) {
+        logoBtnContent.innerHTML = '?'; 
+        logoBtn.classList.add('reach-logo'); 
+        logoBtn.setAttribute('aria-label', 'Reach Out for support');
+        rightPanel.style.display = 'none';
+        leftPanel.style.flex = '1 1 100%';
+        leftPanel.style.maxWidth = '100%';
+        rightPanel.style.flex = '0';
+        document.body.style.setProperty('--right-display', 'none');
+    }
+    
+    targetSection.style.display = 'block';
+    if (activeNav) activeNav.classList.add('active');
+
+    const isZenActive = targetSection === zenSection;
+    if (!isZenActive) {
+        chatInput.disabled = true;
+        sendBtn.disabled = true;
+        inputRow.classList.remove('revealed');
+    }
+  }
+  
+  function showHome(e) {
+    if (e) e.preventDefault();
+    showSection(homeSection, navHome);
+  }
+
+  function showZen(e) {
+    if (e) e.preventDefault();
+    
+    if (zenSection.style.display === 'none' || !navZen.classList.contains('active')) {
+        showSection(zenSection, navZen);
+
+        chatHistory = [];
+        expectingEmail = false;
+        awaitingTokenClaim = false;
+
+        chatWindow.innerHTML = '';
+        
+        initialConvo.forEach((msg, index) => {
+            setTimeout(() => appendBubble(msg), 100 * index); 
+            const textForHistory = msg.text.replace('Digital Continuity System\n', '');
+            chatHistory.push({ role: msg.me ? "user" : "model", parts: [{ text: textForHistory }] });
+        });
+        
+        initializeInput();
+    }
+  }
+  
+  function showShop(e) {
+    if (e) e.preventDefault();
+    showSection(shopSection, navShop);
+    document.querySelector('.content-scroll').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showGames(e) { 
+    if (e) e.preventDefault();
+    showSection(gamesSection, navGames);
+  }
+
+  function showReach(e) {
+    if (e) e.preventDefault();
+    showSection(reachSection, navReach);
+  }
+  
+  function initializeInput() {
+    chatInput.disabled = true;
+    sendBtn.disabled = true;
+    
+    const revealDelay = initialConvo.length * 100 + 300; 
+
+    setTimeout(() => {
+        inputRow.classList.add('revealed');
+        if (chatTurnsLeft > CHAT_LIMIT && !awaitingTokenClaim) {
+            chatInput.disabled = false;
+            sendBtn.disabled = false;
+        } else if (chatTurnsLeft <= CHAT_LIMIT) {
+             showCutoffModal();
+        }
+        chatInput.focus();
+    }, revealDelay);
+  }
+  
+  function hideCookieBanner(action) {
+      console.log(`Cookie action: ${action}`);
+      cookieBanner.classList.add('hidden');
+      setTimeout(() => {
+          cookieBanner.style.display = 'none';
+      }, 500);
+  }
+
+  acceptCookiesBtn.addEventListener('click', () => hideCookieBanner('Accept All'));
+  denyCookiesBtn.addEventListener('click', () => hideCookieBanner('Manage Settings'));
+
+
+  // Event Listeners for Navigation
+  navHome.addEventListener('click', showHome);
+  navZen.addEventListener('click', showZen); 
+  navShop.addEventListener('click', showShop);
+  navGames.addEventListener('click', showGames); 
+  navReach.addEventListener('click', showReach);
+  
+  document.querySelector('.cta').addEventListener('click', showZen);
+  tokenDisplay.addEventListener('click', showShop); 
+  
+  // Logo returns to ZVERSE (Home)
+  logoBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    showHome();
+    document.querySelector('.content-scroll').scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // --- STARTUP ---
+  loadState(); // Replaced setupFirebase()
+  showSection(homeSection, navHome); 
+</script>
+</body>
+</html>
